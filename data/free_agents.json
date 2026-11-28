@@ -1,0 +1,32 @@
+{
+  "ST": {
+    "label": "Striker",
+    "shortlist": [],
+    "resale": []
+  },
+  "CB": {
+    "label": "Centre-back",
+    "shortlist": [],
+    "resale": []
+  },
+  "CM": {
+    "label": "Central midfielder",
+    "shortlist": [],
+    "resale": []
+  },
+  "AM": {
+    "label": "Attacking mid",
+    "shortlist": [],
+    "resale": []
+  },
+  "DM": {
+    "label": "Defensive mid",
+    "shortlist": [],
+    "resale": []
+  },
+  "FB": {
+    "label": "Left-back",
+    "shortlist": [],
+    "resale": []
+  }
+}

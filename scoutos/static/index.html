@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ScoutOS — Vasco da Gama</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0a0a0a;--panel:#121212;--panel2:#171717;--line:#262626;--line2:#333;
+    --white:#f5f5f5;--muted:#8a8a8a;--faint:#5a5a5a;--red:#ED3237;--red-bright:#ff4a4f;
+    --elite:#ED3237;--starter:#e8e8e8;--squad:#7a7a7a;--below:#3a3a3a;--up:#22c55e;--down:#ef4444}
+  [data-theme="light"]{--ink:#f4f4f5;--panel:#ffffff;--panel2:#f1f1f3;--line:#e3e3e6;--line2:#d0d0d4;
+    --white:#0d0d0f;--muted:#6b7280;--faint:#9aa0a8;--starter:#1f2937;--squad:#9ca3af;--below:#d4d4d8}
+  html,body{transition:background .15s,color .15s}
+  *{font-variant-numeric:tabular-nums}
+  body{background:var(--ink);color:var(--white);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .disp{font-family:'Oswald',sans-serif;letter-spacing:.01em}
+  .sash{position:relative;overflow:hidden}
+  .sash::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(112deg,transparent 0 47%,var(--red) 47% 50.5%,#fff 50.5% 53%,transparent 53%);opacity:.13}
+  .bar{height:6px;border-radius:2px;background:var(--line);overflow:hidden}.bar>span{display:block;height:100%}
+  th{font-weight:600;color:var(--muted);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  td,th{padding:9px 12px;white-space:nowrap}
+  tr.row:hover{background:var(--panel2)}
+  .tab.active{color:#fff;border-color:var(--red)}
+  .chip{font-size:11px;padding:1px 8px;border-radius:3px}
+  .cross{width:26px;height:26px}
+  .navbtn[data-active="1"]{background:var(--red);color:#fff}
+  .navbtn[data-active="1"] .sub{color:#ffd5d6}.navbtn[data-active="1"] .pchip{background:#000;color:#fff}
+  .plus{opacity:.35;color:var(--muted)}.row:hover .plus{opacity:1}.plus.on{opacity:1;color:var(--red)}
+  .flagchip{font-size:10px;padding:1px 6px;border-radius:3px;background:#2a1416;color:#ff9ea0;border:1px solid #4a1d20}
+  .thm{color:var(--muted)}.thm[data-on="1"]{background:var(--red);color:#fff}
+</style>
+</head>
+<body class="min-h-screen pb-20">
+<header class="sash flex items-center justify-between px-6 py-3 border-b border-[var(--line)] sticky top-0 bg-[var(--ink)] z-10">
+  <div class="flex items-center gap-3 relative">
+    <svg class="cross" viewBox="0 0 100 100"><polygon points="50,50 36,10 50,26 64,10" fill="var(--white)"/><polygon points="50,50 36,90 50,74 64,90" fill="var(--white)"/><polygon points="50,50 10,36 26,50 10,64" fill="var(--white)"/><polygon points="50,50 90,36 74,50 90,64" fill="var(--white)"/></svg>
+    <div><div class="disp font-bold text-xl leading-none tracking-tight">SCOUT<span style="color:var(--red)">OS</span></div>
+      <div class="text-[11px] text-gray-500 uppercase tracking-wider">Club de Regatas Vasco da Gama</div></div>
+  </div>
+  <div class="flex items-center gap-3">
+    <span id="status" class="text-[11px] text-gray-500"></span>
+    <div class="flex items-center rounded border border-[var(--line)] overflow-hidden text-xs">
+      <button data-theme-btn="light" class="thm px-2 py-1.5" title="Light" onclick="applyTheme('light')">☀</button>
+      <button data-theme-btn="dark" class="thm px-2 py-1.5" title="Dark" onclick="applyTheme('dark')">☾</button>
+      <button data-theme-btn="system" class="thm px-2 py-1.5" title="System" onclick="applyTheme('system')">⌬</button>
+    </div>
+    <button id="refresh" class="text-xs px-3 py-1.5 rounded border border-[var(--line)] hover:bg-[var(--red)] hover:border-[var(--red)] transition">↻ Refresh</button>
+  </div>
+</header>
+
+<div class="flex">
+  <aside class="w-72 shrink-0 border-r border-[var(--line)] min-h-[calc(100vh-57px)] p-3 bg-[var(--panel)]">
+    <button id="boardBtn" class="navbtn w-full text-left px-3 py-2.5 rounded hover:bg-[var(--panel2)] flex items-center gap-2 mb-1.5 border border-[var(--line)]" onclick="selectAnalysis()">
+      <span class="w-4 text-center">◎</span><span class="text-sm font-bold">Board</span></button>
+    <button id="fullSquadBtn" class="navbtn w-full text-left px-3 py-2.5 rounded hover:bg-[var(--panel2)] flex items-center gap-2 mb-1.5 border border-[var(--line)]" onclick="selectFullSquad()">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 100 100"><polygon points="50,50 36,10 50,26 64,10" fill="var(--white)"/><polygon points="50,50 36,90 50,74 64,90" fill="var(--white)"/><polygon points="50,50 10,36 26,50 10,64" fill="var(--white)"/><polygon points="50,50 90,36 74,50 90,64" fill="var(--white)"/></svg>
+      <span class="text-sm font-bold">Full Squad</span></button>
+    <button id="compareBtn" class="navbtn w-full text-left px-3 py-2.5 rounded hover:bg-[var(--panel2)] flex items-center gap-2 mb-1.5 border border-[var(--line)]" onclick="selectCompare()">
+      <span class="w-4 text-center">⇄</span><span class="text-sm font-bold">Compare</span><span id="trayCount" class="ml-auto text-xs text-gray-500"></span></button>
+    <button id="proposalBtn" class="navbtn w-full text-left px-3 py-2.5 rounded hover:bg-[var(--panel2)] flex items-center gap-2 mb-4 border border-[var(--line)]" onclick="selectProposal()">
+      <span class="w-4 text-center">★</span><span class="text-sm font-bold">The Proposal</span></button>
+    <div class="text-[11px] uppercase tracking-wider text-gray-600 px-2 mb-2">Priorities — what to sign</div>
+    <div id="needs" class="space-y-1"></div>
+  </aside>
+  <main class="flex-1 p-6">
+    <div id="posHeader" class="mb-4"></div>
+    <div id="tabs" class="flex gap-5 border-b border-[var(--line)] mb-4 text-sm text-gray-500"></div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<!-- Compare tray -->
+<div id="tray" class="hidden fixed bottom-0 left-0 right-0 z-20 bg-[var(--panel)] border-t border-[var(--line)] px-6 py-2.5 flex items-center gap-3">
+  <span class="text-[11px] uppercase tracking-wider text-gray-500">Compare tray</span>
+  <div id="trayItems" class="flex items-center gap-2 flex-1 overflow-x-auto"></div>
+  <button onclick="TRAY=[];renderTray();" class="text-xs text-gray-500 hover:text-white">clear</button>
+  <button onclick="selectCompare()" class="text-xs font-semibold px-3 py-1.5 rounded text-white" style="background:var(--red)">Compare →</button>
+</div>
+
+<div id="modal" class="hidden fixed inset-0 bg-[var(--ink)]/80 grid place-items-center z-30" onclick="this.classList.add('hidden')">
+  <div class="bg-[var(--panel)] rounded-lg p-3 border border-[var(--line)]" onclick="event.stopPropagation()">
+    <div id="modalTitle" class="text-sm mb-2 px-1"></div>
+    <img id="modalImg" class="rounded max-w-[640px]" onerror="this.style.display='none';document.getElementById('modalErr').style.display='block'"/>
+    <div id="modalErr" class="hidden text-gray-500 text-sm p-6">Heatmap unavailable (Sofascore rate-limited). Cached on Refresh when the feed is up.</div>
+  </div>
+</div>
+
+<div id="picker" class="hidden fixed inset-0 bg-black/70 grid place-items-center z-40" onclick="this.classList.add('hidden')">
+  <div class="bg-[var(--panel)] rounded-lg border border-[var(--line)] p-2 w-80 max-h-96 overflow-y-auto" onclick="event.stopPropagation()" id="pickerBody"></div>
+</div>
+
+<button id="chatBtn" class="fixed bottom-16 right-5 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--red)] text-white hover:brightness-110 shadow-lg text-sm font-bold">
+  <svg class="w-4 h-4" viewBox="0 0 100 100"><polygon points="50,50 36,10 50,26 64,10" fill="var(--white)"/><polygon points="50,50 36,90 50,74 64,90" fill="var(--white)"/><polygon points="50,50 10,36 26,50 10,64" fill="var(--white)"/><polygon points="50,50 90,36 74,50 90,64" fill="var(--white)"/></svg>
+  Sporting Director</button>
+<div id="chatPanel" class="hidden fixed bottom-16 right-5 z-30 w-[420px] h-[560px] bg-[var(--panel)] border border-[var(--line)] rounded-xl flex flex-col shadow-2xl">
+  <div class="sash flex items-center justify-between px-4 py-3 border-b border-[var(--line)] bg-[var(--ink)] rounded-t-xl">
+    <div class="relative text-sm font-bold disp">AI SPORTING DIRECTOR</div>
+    <button onclick="toggleChat()" class="text-gray-500 hover:text-white text-lg leading-none">✕</button></div>
+  <div id="chatLog" class="flex-1 overflow-y-auto p-3 space-y-3 text-sm"></div>
+  <div class="px-3 pb-2 flex flex-wrap gap-1.5" id="chatChips"></div>
+  <div class="p-2 border-t border-[var(--line)] flex gap-2">
+    <input id="chatInput" class="flex-1 bg-[var(--panel2)] rounded px-3 py-2 text-sm outline-none focus:ring-1 ring-[var(--red)]" placeholder="Name a player or scenario…"/>
+    <button onclick="sendChat()" class="px-3 py-2 rounded bg-[var(--red)] text-white font-semibold hover:brightness-110 text-sm">Send</button></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+let STATE={view:null,role:null,tab:'external',data:null};
+let CHATPLAYERS={}, TRAY=[], REG={};
+const TABS=[['squad','Squad'],['u20','Sub-20'],['external','External'],['free_agents','Free Agents']];
+const RADAR={
+ ST:[['output','OUT'],['creation','CRE'],['aerial','AER'],['duels','DUE'],['ball_security','SEC'],['availability','AVL']],
+ CB:[['aerial','AER'],['duels','DUE'],['anti_dribble','ADR'],['def_volume','VOL'],['error_avoid','ERR'],['passing','PAS']],
+ FB:[['anti_dribble','ADR'],['def_volume','VOL'],['duels','DUE'],['creation','CRE'],['output','OUT'],['error_avoid','ERR']],
+ DM:[['def_volume','VOL'],['duels','DUE'],['passing','PAS'],['ball_security','SEC'],['error_avoid','ERR'],['anti_dribble','ADR']],
+ CM:[['passing','PAS'],['creation','CRE'],['ball_security','SEC'],['duels','DUE'],['output','OUT'],['def_volume','VOL']],
+ AM:[['creation','CRE'],['output','OUT'],['passing','PAS'],['ball_security','SEC'],['duels','DUE']],
+ W:[['output','OUT'],['creation','CRE'],['duels','DUE'],['anti_dribble','ADR'],['availability','AVL']],
+ GK:[['shot_stopping','STP'],['clean_sheets','CS'],['distribution','DIS'],['error_avoid','ERR'],['availability','AVL']]};
+const DIMLABEL={aerial:'Aerial',duels:'Duels',anti_dribble:'Anti-dribble',def_volume:'Def. volume',ball_security:'Ball security',passing:'Passing',error_avoid:'Error avoidance',output:'Output',creation:'Creation',availability:'Availability',shot_stopping:'Shot-stopping',clean_sheets:'Clean sheets',distribution:'Distribution'};
+
+// ---- helpers ----
+const pctn=v=>Math.max(0,Math.min(100,v||0));
+const tier=v=> v==null?{c:'var(--faint)',l:'—'}: v>=56?{c:'var(--elite)',l:'ELITE'}: v>=50?{c:'var(--starter)',l:'STARTER'}: v>=43?{c:'var(--squad)',l:'SQUAD'}:{c:'var(--below)',l:'BELOW BAR'};
+const money=v=>v?'€'+(v/1e6).toFixed(1)+'M':'—';
+const foot=f=>({Left:'L',Right:'R',Both:'B'})[f]||'';
+const ageH=a=>a==null?'–':Math.floor(a);
+const htH=h=>h?(h/100).toFixed(2)+'m':'–';
+function flagChips(fl){return (fl||[]).map(f=>{let t=/injur/i.test(f)?'Injury risk':/error/i.test(f)?'Error→goal':f;return `<span class="flagchip">${t}</span>`;}).join(' ');}
+function scoreCell(v,big){ if(v==null) return '<td class="text-gray-600">—</td>'; const t=tier(v);
+  return `<td><div class="flex items-center gap-2"><b class="${big?'text-base':''}" style="color:${t.c}">${v}</b>
+    <div class="bar w-16"><span style="width:${pctn(v)}%;background:${t.c}"></span></div></div></td>`; }
+function table(head,rows){return `<table class="w-full text-sm"><thead><tr><th></th>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="20" class="text-gray-500 py-6">No data yet — run Refresh.</td></tr>'}</tbody></table>`;}
+function heat(id,src,name){return id?`<button class="text-xs text-gray-400 hover:text-white hover:underline" onclick="showHeat(${id},'${src}','${(name||'').replace(/'/g,'')}')">heatmap</button>`:'';}
+function clearNav(){document.querySelectorAll('.navbtn').forEach(b=>b.dataset.active='0');}
+
+// ---- compare tray ----
+function norm(p,source,role){return {uid:source+':'+(p.sofa_id||p.name),name:p.name,source,role:role||p.role||p.scored_as,
+  sofa_id:p.sofa_id,score:p.overall??p.role_score??p.adj,dims:p.dims||null,
+  age:p.age,height:p.height,foot:p.foot,value:p.value_eur??p.market_value_eur,contract:p.contract_until,
+  goals:p.goals,assists:p.assists,team:p.current_team||p.team||'Vasco',phys:p.physical??p.phys,skill:p.skill};}
+function plusBtn(p,source,role){const n=norm(p,source,role);REG[n.uid]=n;const on=TRAY.some(t=>t.uid===n.uid);
+  return `<button class="plus ${on?'on':''} text-lg leading-none w-5" title="add to compare" onclick="event.stopPropagation();toggleTray('${n.uid}')">${on?'✓':'+'}</button>`;}
+function toggleTray(uid){const i=TRAY.findIndex(t=>t.uid===uid); if(i>=0)TRAY.splice(i,1); else if(REG[uid]&&TRAY.length<4)TRAY.push(REG[uid]); renderTray(); rerender();}
+function renderTray(){
+  $('#trayCount').textContent=TRAY.length?`(${TRAY.length})`:'';
+  if(!TRAY.length){$('#tray').classList.add('hidden');return;}
+  $('#tray').classList.remove('hidden');
+  $('#trayItems').innerHTML=TRAY.map((t,i)=>{const tt=tier(t.score);
+    return `<span class="flex items-center gap-1.5 bg-[var(--panel2)] rounded px-2 py-1 text-xs whitespace-nowrap">
+      ${i===0?'<span class="text-[9px] px-1 rounded" style="background:var(--red)">BASE</span>':''}
+      <b style="color:${tt.c}">${t.score??'–'}</b> ${t.name}
+      <button onclick="toggleTray('${t.uid}')" class="text-gray-500 hover:text-white">✕</button></span>`;}).join('');
+}
+function rerender(){ if(STATE.view==='role')render(); else if(STATE.view==='squad')selectFullSquad(); }
+
+// ---- radar ----
+function radarSVG(axes,series,size=250){
+  const cx=size/2,cy=size/2,R=size*0.34,N=axes.length;
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/N;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];};
+  let g='';
+  [0.25,0.5,0.75,1].forEach(f=>{g+=`<polygon points="${axes.map((_,i)=>pt(i,R*f).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1"/>`;});
+  axes.forEach((ax,i)=>{const[x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`;
+    const[lx,ly]=pt(i,R+15);g+=`<text x="${lx}" y="${ly}" fill="var(--muted)" font-size="9" text-anchor="middle" dominant-baseline="middle">${ax[1]}</text>`;});
+  series.forEach(s=>{const p=axes.map((ax,i)=>pt(i,R*(pctn(s.values[i])/100)).join(',')).join(' ');
+    g+=`<polygon points="${p}" fill="${s.color}22" stroke="${s.color}" stroke-width="2"/>`;});
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${g}</svg>`;
+}
+const SERIES_COLORS=['#9ca3af','var(--red)','#3b82f6','#f59e0b'];
+
+// ---- views ----
+async function loadOverview(){
+  const o=await (await fetch('/api/overview')).json();
+  const partial=/parcial|bloque/i.test(o.generated||'');
+  $('#status').innerHTML=`<span class="inline-block w-2 h-2 rounded-full ${partial?'bg-amber-500':'bg-emerald-500'} mr-1"></span>data ${(o.generated||'').replace(/\(.*/,'').trim()}`;
+  const box=$('#needs');box.innerHTML='';
+  o.needs.forEach(n=>{const el=document.createElement('button');
+    el.className='navbtn w-full text-left px-3 py-2 rounded hover:bg-[var(--panel2)] flex items-center gap-2';el.dataset.role=n.role;
+    el.innerHTML=`<span class="pchip chip bg-white/10 text-[var(--white)] font-bold disp">#${n.priority}</span>
+      <div class="flex-1"><div class="text-sm font-semibold">${n.label}</div><div class="sub text-[11px] text-gray-500">${n.gap}</div></div>`;
+    el.onclick=()=>selectRole(n.role);box.appendChild(el);});
+  selectAnalysis();
+}
+
+async function selectAnalysis(){
+  clearNav();$('#boardBtn').dataset.active='1';STATE.view='analysis';
+  const a=await (await fetch('/api/analysis')).json();$('#tabs').innerHTML='';
+  const ht=tier(a.health);
+  $('#posHeader').innerHTML=`<h1 class="disp text-3xl font-bold tracking-tight">SQUAD BOARD</h1>
+    <div class="text-sm text-gray-400 mt-1">Where Vasco is strong, where the gaps are, what to sign · ${a.generated||''}</div>`;
+  let html=`<div class="flex items-center gap-6 mb-7 p-4 rounded-xl border border-[var(--line)] bg-[var(--panel)]">
+    <div><div class="disp text-6xl font-bold" style="color:${ht.c}">${a.health??'–'}</div></div>
+    <div><div class="text-xs uppercase tracking-wider text-gray-500">Squad health</div>
+      <div class="text-lg font-semibold" style="color:${ht.c}">${ht.l}</div>
+      <div class="text-sm text-gray-400">Average role-relative quality across the senior squad.</div></div></div>`;
+  html+=`<div class="text-xs uppercase tracking-wider text-gray-500 mb-2">Strength by position</div>`+
+    table(['Position','Depth','Best','Avg','Top option','Flags'],
+      a.summary.map(s=>`<tr class="row"><td></td><td class="font-medium">${s.label}</td><td>${s.depth}</td>
+      ${scoreCell(s.best)}${scoreCell(s.avg)}<td>${s.top||'–'}</td><td>${(s.injured||[]).map(n=>`<span class="flagchip">${n} inj</span>`).join(' ')}</td></tr>`));
+  html+=`<div class="text-xs uppercase tracking-wider text-gray-500 mt-8 mb-3">Gaps — what to sign</div><div class="space-y-2">`;
+  a.needs.forEach(n=>{html+=`<div class="border border-[var(--line)] rounded-lg p-3 flex items-start gap-3 hover:bg-[var(--panel2)]">
+    <span class="chip font-bold text-white shrink-0 disp" style="background:var(--red)">#${n.priority}</span>
+    <div class="flex-1 cursor-pointer" onclick="selectRole('${n.role}')"><div class="font-semibold">${n.label}</div>
+    <div class="text-sm text-gray-400">${n.gap}</div>
+    <div class="text-base text-[var(--white)] mt-0.5 font-medium">→ ${n.verdict}</div></div>
+    <button onclick="selectRole('${n.role}')" class="text-xs self-center px-2.5 py-1.5 rounded border border-[var(--line)] hover:border-[var(--red)] hover:text-white text-gray-400">View targets →</button></div>`;});
+  html+=`</div>`;$('#content').innerHTML=html;
+}
+
+async function selectFullSquad(){
+  clearNav();$('#fullSquadBtn').dataset.active='1';STATE.view='squad';
+  const d=await (await fetch('/api/squad')).json();
+  $('#posHeader').innerHTML=`<h1 class="disp text-3xl font-bold tracking-tight">FULL SQUAD</h1>
+    <div class="text-sm text-gray-400 mt-1">Complete roster, scored by role · ${d.generated||''}</div>`;$('#tabs').innerHTML='';
+  let html='';(d.order||[]).forEach(role=>{const ps=d.squad[role]||[];
+    html+=`<div class="mb-7"><div class="text-xs uppercase tracking-wider text-gray-400 mb-1 border-b border-[var(--line)] pb-1">${(d.role_labels||{})[role]||role} <span class="text-gray-600">${ps.length}</span></div>`+
+      table(['Player','Age','Ht','Ft','Value','Contract','Overall','Flags',''],
+        ps.map(p=>`<tr class="row"><td>${plusBtn(p,'squad',role)}</td><td class="font-medium">${p.name}</td><td>${ageH(p.age)}</td><td>${htH(p.height)}</td>
+        <td>${foot(p.foot)}</td><td>${money(p.value_eur)}</td><td class="text-xs text-gray-400">${p.contract_until||'–'}</td>
+        ${scoreCell(p.overall)}<td>${flagChips(p.flags)}</td><td>${heat(p.sofa_id,'squad',p.name)}</td></tr>`))+`</div>`;});
+  $('#content').innerHTML=html||'<div class="text-gray-500 py-6">No squad data — run Refresh.</div>';
+}
+
+async function selectRole(role){
+  clearNav();STATE.view='role';STATE.role=role;
+  document.querySelectorAll('.navbtn[data-role]').forEach(b=>b.dataset.active=b.dataset.role===role?'1':'0');
+  STATE.data=await (await fetch('/api/position/'+role)).json();const n=STATE.data.need||{};
+  $('#posHeader').innerHTML=`<div class="flex items-baseline gap-3"><h1 class="disp text-3xl font-bold tracking-tight">${(n.label||role).toUpperCase()}</h1>
+    <span class="chip font-bold text-white disp" style="background:var(--red)">PRIORITY #${n.priority||'-'}</span></div>
+    <div class="text-sm text-gray-400 mt-1">${n.gap||''} → <span class="text-[var(--white)] font-medium">${n.verdict||''}</span></div>`;
+  if(STATE.tab==='squad'||STATE.tab==='u20')STATE.tab='external';renderTabs();render();
+}
+function renderTabs(){const d=STATE.data;
+  $('#tabs').innerHTML=TABS.map(([k,l])=>{const c={squad:d.squad.length,u20:d.u20.length,external:(d.external.shortlist||[]).length+(CHATPLAYERS[STATE.role]||[]).length,free_agents:(d.free_agents.shortlist||[]).length}[k];
+    return `<button class="tab pb-2 border-b-2 border-transparent ${STATE.tab===k?'active':''}" onclick="setTab('${k}')">${l} <span class="text-gray-600">${c}</span></button>`;}).join('');}
+function setTab(t){STATE.tab=t;renderTabs();render();}
+
+function render(){const d=STATE.data,c=$('#content'),role=STATE.role;
+  if(STATE.tab==='squad'){
+    c.innerHTML=table(['Player','Age','Ht','Ft','Value','Contract','Overall','Flags',''],
+      d.squad.map(p=>`<tr class="row"><td>${plusBtn(p,'squad',role)}</td><td class="font-medium">${p.name}</td><td>${ageH(p.age)}</td><td>${htH(p.height)}</td><td>${foot(p.foot)}</td><td>${money(p.value_eur)}</td><td class="text-xs text-gray-400">${p.contract_until||'–'}</td>${scoreCell(p.overall)}<td>${flagChips(p.flags)}</td><td>${heat(p.sofa_id,'squad',p.name)}</td></tr>`));
+  } else if(STATE.tab==='u20'){
+    c.innerHTML=`<div class="text-xs text-gray-500 mb-2">Physical "next Rayan" radar — U20 Brasileiro.</div>`+
+    table(['Player','Pos','Ht','Min','Rating','Rayan','Duel%','Aer%','G+A',''],
+      d.u20.map(p=>`<tr class="row"><td>${plusBtn(p,'u20',role)}</td><td class="font-medium">${p.name}</td><td>${p.pos}</td><td>${htH(p.height)}</td><td>${p.minutes}</td><td><b>${p.rating}</b></td>${scoreCell(p.rayan_score)}<td>${p.duel}</td><td>${p.aerial}</td><td>${p.goals}+${p.assists}</td><td>${heat(p.sofa_id,'u20',p.name)}</td></tr>`));
+  } else if(STATE.tab==='external'){
+    const best=bestAt(),picks=CHATPLAYERS[role]||[];let html=upgradeBar(best);
+    if(picks.length)html+=`<div class="text-xs uppercase tracking-wider mb-1" style="color:var(--red)">★ Added via chat</div>`+
+      table(['Player','Team','League','Age','Ht','Ft','Value','Score','Phys','Skill','G+A',''],picks.map(p=>chatRow(p,role)))+`<div class="h-5"></div><div class="text-xs uppercase tracking-wider text-gray-500 mb-1">Scouted shortlist</div>`;
+    let list=(d.external.shortlist||[]).map(p=>({...p,delta:(p.adj!=null&&best!=null)?+(p.adj-best).toFixed(1):null})).sort((a,b)=>(b.delta??-99)-(a.delta??-99));
+    if(STATE.upgradesOnly)list=list.filter(p=>(p.delta??-99)>=4);
+    html+=table(['Player','Team','Lg','Age','Ht','Ft','Value','Adj','Δ vs best','Phys','Skill','G+A'],list.map(p=>extRow(p,role,false,best)));
+    c.innerHTML=html;
+  } else {
+    const best=bestAt();
+    let rows=(d.free_agents.shortlist||[]).filter(p=>p.contract_until).map(p=>({...p,delta:(p.adj!=null&&best!=null)?+(p.adj-best).toFixed(1):null})).sort((a,b)=>(b.delta??-99)-(a.delta??-99));
+    if(STATE.upgradesOnly)rows=rows.filter(p=>(p.delta??-99)>=4);
+    c.innerHTML=`<div class="text-xs text-gray-500 mb-1">Contracts expiring ≤ Jan 2027 — zero transfer fee. <span class="text-gray-600">Value = wage proxy.</span></div>`+upgradeBar(best)+
+      table(['Player','Team','Contract','Age','Ht','Ft','Wage proxy','Adj','Δ vs best','Phys','Skill','G+A'],rows.map(p=>extRow(p,role,true,best)));
+  }
+}
+function bestAt(){const ps=(STATE.data&&STATE.data.squad)||[];const s=ps.map(p=>p.overall).filter(v=>v!=null);return s.length?Math.max(...s):null;}
+function upgradeBar(best){return `<div class="flex items-center gap-3 mb-2 text-xs"><span class="text-gray-500">Current best here: <b style="color:${tier(best).c}">${best??'–'}</b> · we want <b style="color:var(--up)">real upgrades</b>, not lateral moves</span>
+  <label class="flex items-center gap-1.5 cursor-pointer ml-auto text-gray-400"><input type="checkbox" ${STATE.upgradesOnly?'checked':''} onchange="STATE.upgradesOnly=this.checked;render()"> upgrades only (Δ≥+4)</label></div>`;}
+function deltaCell(dl){const c=dl==null?'var(--faint)':dl>=4?'var(--up)':dl>=-2?'var(--muted)':'var(--down)';
+  return `<td class="font-bold" style="color:${c}">${dl==null?'–':(dl>=0?'+':'')+dl}${dl!=null&&dl>=4?' ▲':''}</td>`;}
+function extRow(p,role,free,best){const lg={'Brasileirão Série A':'BRA','Argentina Liga Profesional':'ARG','Colombia Primera A':'COL','Brasileirão Série B':'BRB','Uruguay Primera':'URU','Paraguay Primera':'PAR'}[p.league]||'';
+  const cells=free?`<td class="text-xs text-gray-400">${p.contract_until}</td>`:`<td>${lg}</td>`;
+  return `<tr class="row"><td>${plusBtn(p,free?'free':'external',role)}</td><td class="font-medium">${p.name}</td><td class="text-gray-400">${p.team||''}</td>${cells}<td>${ageH(p.age)}</td><td>${htH(p.height)}</td><td>${foot(p.foot)}</td><td>${money(p.value_eur)}</td>${scoreCell(p.adj)}${deltaCell(p.delta)}<td>${p.phys}</td><td>${p.skill}</td><td>${p.goals}+${p.assists}</td></tr>`;}
+function chatRow(p,role){return `<tr class="row"><td>${plusBtn(p,'chat',role)}</td><td class="font-medium">${p.name}</td><td class="text-gray-400">${p.current_team||''}</td><td class="text-xs text-gray-500">${p.league_played||''}</td><td>${ageH(p.age)}</td><td>${htH(p.height)}</td><td>${foot(p.foot)}</td><td>${money(p.market_value_eur)}</td>${scoreCell(p.role_score)}<td>${p.physical??'–'}</td><td>${p.skill??'–'}</td><td>${(p.goals??'?')}+${(p.assists??'?')}</td><td></td></tr>`;}
+
+// ---- COMPARE (centerpiece) ----
+function selectCompare(){
+  clearNav();$('#compareBtn').dataset.active='1';STATE.view='compare';$('#tabs').innerHTML='';
+  if(TRAY.length<1){$('#posHeader').innerHTML=`<h1 class="disp text-3xl font-bold tracking-tight">COMPARE</h1>`;
+    $('#content').innerHTML=`<div class="text-gray-400 py-10 text-center border border-dashed border-[var(--line)] rounded-xl">
+      Add an incumbent and at least one candidate to compare.<br><span class="text-sm text-gray-600">Use the <b style="color:var(--red)">+</b> on any player row (Squad, External, Free Agents, or chat picks).</span></div>`;return;}
+  const base=TRAY[0],cands=TRAY.slice(1),role=base.role||'ST',axes=RADAR[role]||RADAR.ST;
+  $('#posHeader').innerHTML=`<div class="flex items-baseline gap-3"><h1 class="disp text-3xl font-bold tracking-tight">COMPARE</h1>
+    <span class="text-sm text-gray-500">${(STATE.data?.need?.label)||role} · incumbent vs candidates</span></div>`;
+  // columns header
+  let cols=`<div class="grid gap-3 mb-5" style="grid-template-columns:repeat(${TRAY.length},1fr)">`;
+  TRAY.forEach((p,i)=>{const t=tier(p.score),d=i===0?null:(p.score!=null&&base.score!=null?p.score-base.score:null);
+    cols+=`<div class="rounded-xl border ${i===0?'border-[var(--red)]':'border-[var(--line)]'} p-4 bg-[var(--panel)] relative">
+      ${i===0?'<span class="absolute top-2 right-2 text-[9px] px-1.5 py-0.5 rounded" style="background:var(--red)">BASELINE</span>':''}
+      <div class="text-xs text-gray-500">${p.team||''}</div>
+      <div class="font-bold text-lg leading-tight">${p.name}</div>
+      <div class="text-xs text-gray-500 mb-2">${ageH(p.age)}y · ${htH(p.height)} · ${foot(p.foot)} · ${money(p.value)}</div>
+      <div class="disp text-5xl font-bold" style="color:${t.c}">${p.score??'–'}</div>
+      <div class="text-xs font-semibold mb-1" style="color:${t.c}">${t.l}</div>
+      ${d!=null?`<div class="text-sm font-bold" style="color:${d>=0?'var(--up)':'var(--down)'}">${d>=0?'▲ +':'▼ '}${d.toFixed(1)} vs baseline</div>`:''}
+      <button onclick="toggleTray('${p.uid}')" class="absolute bottom-2 right-2 text-[10px] text-gray-600 hover:text-white">remove</button></div>`;});
+  cols+=`</div>`;
+  // verdict
+  const verdict=buildVerdict(base,cands,axes);
+  cols+=`<div class="rounded-xl p-4 mb-6 border-l-4 bg-[var(--panel2)]" style="border-color:var(--red)"><div class="text-[11px] uppercase tracking-wider text-gray-500 mb-1">The verdict</div><div class="text-lg leading-snug">${verdict}</div></div>`;
+  // radar + delta bars
+  const series=TRAY.map((p,i)=>({color:SERIES_COLORS[i],values:axes.map(([k])=>p.dims?p.dims[k]:null)}));
+  const hasDims=TRAY.some(p=>p.dims);
+  cols+=`<div class="grid gap-6 mb-6" style="grid-template-columns:300px 1fr">
+    <div class="rounded-xl border border-[var(--line)] p-3 bg-[var(--panel)]"><div class="text-[11px] uppercase tracking-wider text-gray-500 mb-1">Profile radar</div>
+      ${hasDims?radarSVG(axes,series):'<div class="text-gray-600 text-sm p-6">Dimension data only available for squad & chat-evaluated players.</div>'}
+      <div class="flex flex-wrap gap-2 mt-1">${TRAY.map((p,i)=>`<span class="text-[11px] flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:${SERIES_COLORS[i]}"></span>${p.name}</span>`).join('')}</div></div>
+    <div class="rounded-xl border border-[var(--line)] p-3 bg-[var(--panel)]"><div class="text-[11px] uppercase tracking-wider text-gray-500 mb-2">Biggest differences ${cands[0]?`· ${cands[0].name} vs ${base.name}`:''}</div>
+      ${deltaBars(base,cands[0],axes)}</div></div>`;
+  // heatmaps
+  cols+=`<div class="text-[11px] uppercase tracking-wider text-gray-500 mb-2">Heatmaps — attacks →</div>
+    <div class="grid gap-3 mb-6" style="grid-template-columns:repeat(${TRAY.length},1fr)">${TRAY.map(p=>
+      p.sofa_id?`<img class="rounded border border-[var(--line)] w-full" src="/api/heatmap/${p.sofa_id}?source=${p.source==='u20'?'u20':'squad'}&name=${encodeURIComponent(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/><div class="hidden text-xs text-gray-600 p-4 border border-[var(--line)] rounded">Heatmap cached on Refresh.</div>`
+      :`<div class="text-xs text-gray-600 p-4 border border-[var(--line)] rounded">No heatmap id.</div>`).join('')}</div>`;
+  // numbers table (relative-tinted)
+  cols+=numbersTable(base,cands,axes);
+  $('#content').innerHTML=cols;
+}
+function buildVerdict(base,cands,axes){
+  if(!cands.length)return `Add a candidate to compare against <b>${base.name}</b>.`;
+  const c=cands[0];if(c.score==null||base.score==null)return `Comparing ${c.name} to ${base.name}.`;
+  const net=c.score-base.score;
+  let ups=[],downs=[];
+  if(c.dims&&base.dims)axes.forEach(([k,s])=>{const dv=(c.dims[k]??0)-(base.dims[k]??0);if(dv>=8)ups.push([DIMLABEL[k]||k,dv]);if(dv<=-8)downs.push([DIMLABEL[k]||k,dv]);});
+  ups.sort((a,b)=>b[1]-a[1]);downs.sort((a,b)=>a[1]-b[1]);
+  if(net>=3)return `<b>${c.name}</b> is an upgrade on <b>${base.name}</b> (net <b style="color:var(--up)">+${net.toFixed(1)}</b>)${ups.length?` — better on ${ups.slice(0,2).map(u=>u[0].toLowerCase()).join(' & ')}`:''}${downs.length?`, but weaker on ${downs.slice(0,2).map(u=>u[0].toLowerCase()).join(' & ')}`:''}.`;
+  if(net<=-3)return `<b>${c.name}</b> is <b style="color:var(--down)">no upgrade</b> — ${base.name} grades ${Math.abs(net).toFixed(1)} higher overall.`;
+  return `<b>${c.name}</b> is roughly a lateral move on <b>${base.name}</b> (net ${net>=0?'+':''}${net.toFixed(1)})${ups.length?` — trades ${downs[0]?downs[0][0].toLowerCase():'-'} for ${ups[0][0].toLowerCase()}`:''}.`;
+}
+function deltaBars(base,c,axes){
+  if(!c||!c.dims||!base.dims)return '<div class="text-gray-600 text-sm">Dimension deltas need two players with profile data.</div>';
+  const rows=axes.map(([k,s])=>({k,l:DIMLABEL[k]||k,v:c.dims[k]??0,d:(c.dims[k]??0)-(base.dims[k]??0)})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  return rows.map(r=>`<div class="flex items-center gap-2 mb-1.5 text-sm"><div class="w-28 text-gray-400 text-xs">${r.l}</div>
+    <div class="bar flex-1"><span style="width:${pctn(r.v)}%;background:${tier(r.v).c}"></span></div>
+    <div class="w-8 text-right">${Math.round(r.v)}</div>
+    <div class="w-14 text-right font-semibold" style="color:${r.d>=0?'var(--up)':'var(--down)'}">${r.d>=0?'+':''}${Math.round(r.d)}</div></div>`).join('');
+}
+function numbersTable(base,cands,axes){
+  const tint=(v,b,inv)=>{if(v==null||b==null)return '';const d=(v-b)*(inv?-1:1);return d>1?'color:var(--up)':d<-1?'color:var(--down)':'';};
+  const rows=[['Overall',p=>p.score,false],['Age',p=>p.age==null?null:Math.floor(p.age),true],['Value (€M)',p=>p.value?(p.value/1e6).toFixed(1):null,true],['G+A',p=>(p.goals??0)+(p.assists??0),false]];
+  axes.forEach(([k,s])=>rows.push([DIMLABEL[k]||k,p=>p.dims?p.dims[k]:null,false]));
+  let h=`<div class="text-[11px] uppercase tracking-wider text-gray-500 mb-2">The numbers — vs baseline</div><table class="text-sm"><thead><tr><th>Metric</th>${TRAY.map((p,i)=>`<th>${p.name}${i===0?' (base)':''}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(([label,fn,inv])=>{const bv=fn(base);h+=`<tr class="row"><td class="text-gray-400">${label}</td>`+
+    TRAY.map((p,i)=>{const v=fn(p);return `<td style="${i===0?'':tint(v,bv,inv)}">${v==null?'–':v}</td>`;}).join('')+`</tr>`;});
+  return h+`</tbody></table>`;
+}
+
+// ---- PROPOSAL (interactive) ----
+let PROP={data:null,formation:'4-3-3',signings:{},u20:new Set(),overrides:{}};
+function propPool(includeSign){let pl=PROP.data.players.map(p=>({...p}));
+  if(includeSign){Object.entries(PROP.signings).forEach(([role,idx])=>{const o=idx!=null&&PROP.data.options[role]&&PROP.data.options[role][idx];
+      if(o)pl.push({name:o.name,role,score:o.score,src:'sign',value:o.value,free:o.free,team:o.team});});
+    PROP.data.u20.forEach(u=>{if(PROP.u20.has(u.name))pl.push({name:u.name,role:u.role,score:u.score,src:'u20'});});}
+  return pl;}
+function buildXI(pl,includeSign){const slots=PROP.data.formations[PROP.formation],groups=PROP.data.groups,used=new Set(),res=new Array(slots.length).fill(null);
+  if(includeSign)slots.forEach((s,i)=>{const ov=PROP.overrides[i];if(ov){const p=pl.find(x=>x.name===ov&&!used.has(x.name));if(p){res[i]=p;used.add(p.name);}}});
+  const bg={};slots.forEach((s,i)=>{if(res[i])return;(bg[s[1]]=bg[s[1]]||[]).push(i);});
+  Object.entries(bg).forEach(([grp,idxs])=>{const roles=groups[grp];
+    const elig=pl.filter(p=>roles.includes(p.role)&&!used.has(p.name)).sort((a,b)=>(b.score||0)-(a.score||0));
+    idxs.forEach(i=>{const p=elig.find(x=>!used.has(x.name));if(p){res[i]=p;used.add(p.name);}});});
+  return slots.map((s,i)=>({slot:s[0],group:s[1],x:s[2],y:s[3],i,player:res[i]}));}
+function xiRate(xi){const r=xi.map(s=>s.player&&s.player.score).filter(v=>v!=null);return r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length*10)/10:null;}
+function pitchSVG(xi,interactive){const w=320,h=440;
+  let g=`<rect x="1" y="1" width="${w-2}" height="${h-2}" fill="#0c2114" stroke="#ffffff22"/><line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="#ffffff22"/><circle cx="${w/2}" cy="${h/2}" r="34" fill="none" stroke="#ffffff22"/><rect x="${w*0.22}" y="${h-46}" width="${w*0.56}" height="46" fill="none" stroke="#ffffff22"/><rect x="${w*0.22}" y="0" width="${w*0.56}" height="46" fill="none" stroke="#ffffff22"/>`;
+  xi.forEach(s=>{const p=s.player,px=s.x/100*w,py=s.y/100*h,sign=p&&(p.src==='sign'||p.src==='u20');
+    const col=!p?'#243244':p.src==='sign'?'var(--red)':p.src==='u20'?'#7c3aed':'#243244';
+    g+=`<g style="cursor:${interactive?'pointer':'default'}" ${interactive?`onclick="slotPick(${s.i})"`:''}>
+      <circle cx="${px}" cy="${py}" r="16" fill="${col}" stroke="${sign?'#fff':'#ffffff33'}" stroke-width="${sign?2:1}"/>
+      <text x="${px}" y="${py+4}" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">${p?(p.score??'–'):'+'}</text>
+      <text x="${px}" y="${py+30}" fill="#e5e7eb" font-size="9.5" text-anchor="middle">${p?p.name.split(' ').slice(-1)[0].slice(0,11):s.slot}</text>
+      ${sign?`<text x="${px+15}" y="${py-11}" fill="${p.src==='u20'?'#a78bfa':'var(--red)'}" font-size="8" font-weight="700">${p.src==='u20'?'U20':'IN'}</text>`:''}</g>`;});
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;margin:0 auto;display:block">${g}</svg>`;}
+async function selectProposal(){clearNav();$('#proposalBtn').dataset.active='1';STATE.view='proposal';$('#tabs').innerHTML='';
+  if(!PROP.data){PROP.data=await (await fetch('/api/proposal')).json();
+    // default to REAL UPGRADES only — a target must beat the current best at the role by ≥4
+    PROP.data.need_roles.forEach(r=>{const opts=PROP.data.options[r]||[];
+      const inc=Math.max(0,...PROP.data.players.filter(p=>p.role===r&&p.score!=null).map(p=>p.score));
+      const idx=opts.findIndex(o=>o.score>=inc+4);
+      PROP.signings[r]=idx>=0?idx:null;});}
+  renderProposal();}
+function renderProposal(){
+  const cur=buildXI(propPool(false),false),prop=buildXI(propPool(true),true);
+  const cr=xiRate(cur),pr=xiRate(prop),delta=(cr!=null&&pr!=null)?pr-cr:null;
+  $('#posHeader').innerHTML=`<div class="flex items-baseline gap-3"><h1 class="disp text-3xl font-bold tracking-tight">THE PROPOSAL</h1><span class="text-sm text-gray-500">build your moves · updates live</span></div>`;
+  let html=`<div class="flex items-center gap-6 mb-5 p-4 rounded-xl border border-[var(--line)] bg-[var(--panel)] flex-wrap">
+    <div class="text-center"><div class="text-[11px] uppercase tracking-wider text-gray-500">Today</div><div class="disp text-5xl font-bold" style="color:${tier(cr).c}">${cr??'–'}</div></div>
+    <div class="text-3xl" style="color:var(--red)">→</div>
+    <div class="text-center"><div class="text-[11px] uppercase tracking-wider text-gray-500">Proposed</div><div class="disp text-5xl font-bold" style="color:${tier(pr).c}">${pr??'–'}</div></div>
+    <div class="text-center"><div class="text-[11px] uppercase tracking-wider text-gray-500">Gain</div><div class="disp text-4xl font-bold" style="color:${delta>=0?'var(--up)':'var(--down)'}">${delta==null?'–':(delta>=0?'+':'')+delta.toFixed(1)}</div></div>
+    <div class="flex items-center gap-1 ml-auto">${['4-3-3','4-4-2','3-5-2'].map(f=>`<button onclick="PROP.formation='${f}';PROP.overrides={};renderProposal()" class="text-xs px-2.5 py-1.5 rounded border ${PROP.formation===f?'border-[var(--red)] text-white':'border-[var(--line)] text-gray-400'}">${f}</button>`).join('')}</div></div>`;
+  html+=`<div class="grid grid-cols-2 gap-6 mb-6">
+    <div class="rounded-xl border border-[var(--line)] p-3 bg-[var(--panel)]"><div class="text-xs uppercase tracking-wider text-gray-500 mb-1">Today's XI · <b style="color:${tier(cr).c}">${cr??'–'}</b></div>${pitchSVG(cur,false)}</div>
+    <div class="rounded-xl border-2 border-[var(--red)] p-3 bg-[var(--panel)]"><div class="text-xs uppercase tracking-wider text-gray-500 mb-1">Proposed XI · <b style="color:${tier(pr).c}">${pr??'–'}</b> <span class="text-gray-600 normal-case">— click a slot to swap</span></div>${pitchSVG(prop,true)}</div></div>`;
+  html+=`<div class="grid grid-cols-2 gap-6"><div><div class="text-xs uppercase tracking-wider text-gray-500 mb-2">Sign — pick a target per gap</div>${
+    PROP.data.need_roles.map(role=>{const opts=PROP.data.options[role]||[];if(!opts.length)return '';const sel=PROP.signings[role];
+      return `<div class="flex items-center gap-2 py-2 border-b border-[var(--line)]"><span class="chip text-white font-bold" style="background:var(--red)">${role}</span>
+        <select onchange="PROP.signings['${role}']=this.value===''?null:+this.value;renderProposal()" class="flex-1 bg-[var(--panel2)] rounded px-2 py-1 text-sm border border-[var(--line)]">
+          <option value="">— none —</option>${opts.map((o,i)=>`<option value="${i}" ${sel==i?'selected':''}>${o.name} · ${o.free?'FREE':money(o.value)} · ${o.score}</option>`).join('')}</select></div>`;}).join('')}</div>
+    <div><div class="text-xs uppercase tracking-wider text-gray-500 mb-2">Promote from U20 — check to add</div>${
+    PROP.data.u20.map(u=>`<label class="flex items-center gap-2 py-1.5 border-b border-[var(--line)] cursor-pointer text-sm">
+      <input type="checkbox" ${PROP.u20.has(u.name)?'checked':''} onchange="this.checked?PROP.u20.add('${u.name}'):PROP.u20.delete('${u.name}');renderProposal()">
+      <span class="chip bg-white/10 font-bold">${u.pos}</span><span class="flex-1">${u.name}</span><span class="text-xs text-gray-500">est ${u.score}</span></label>`).join('')}</div></div>`;
+  $('#content').innerHTML=html;
+}
+function slotPick(i){const prop=buildXI(propPool(true),true),slot=PROP.data.formations[PROP.formation][i],grp=slot[1];
+  const roles=PROP.data.groups[grp],pl=propPool(true).filter(p=>roles.includes(p.role)).sort((a,b)=>(b.score||0)-(a.score||0));
+  const used=new Set(prop.filter((s,j)=>j!==i&&s.player).map(s=>s.player.name));
+  $('#pickerBody').innerHTML=`<div class="text-xs uppercase tracking-wider text-gray-500 px-2 py-1">Pick for ${slot[0]} · ${grp}</div>`+
+    pl.map(p=>`<button class="block w-full text-left px-3 py-1.5 rounded hover:bg-[var(--panel2)] text-sm ${used.has(p.name)?'opacity-40':''}" onclick="PROP.overrides[${i}]='${p.name.replace(/'/g,'')}';$('#picker').classList.add('hidden');renderProposal()">
+      <b style="color:${tier(p.score).c}">${p.score??'–'}</b> ${p.name} <span class="text-xs text-gray-500">${p.role}${p.src!=='squad'?' · '+p.src.toUpperCase():''}${used.has(p.name)?' · in XI':''}</span></button>`).join('')+
+    `<button class="block w-full text-left px-3 py-1.5 rounded text-sm text-gray-500 hover:bg-[var(--panel2)]" onclick="delete PROP.overrides[${i}];$('#picker').classList.add('hidden');renderProposal()">↺ auto-pick</button>`;
+  $('#picker').classList.remove('hidden');
+}
+
+function showHeat(id,src,name){$('#modalErr').style.display='none';const img=$('#modalImg');img.style.display='block';
+  $('#modalTitle').textContent=name+' — heatmap (attacks →)';img.src=`/api/heatmap/${id}?source=${src}&name=${encodeURIComponent(name)}`;$('#modal').classList.remove('hidden');}
+$('#refresh').onclick=async()=>{const before=(await (await fetch('/api/squad')).json()).built_at;
+  $('#refresh').textContent='↻ running…';$('#refresh').disabled=true;await fetch('/api/refresh',{method:'POST'});let tries=0;
+  const iv=setInterval(async()=>{tries++;const d=await (await fetch('/api/squad')).json();
+    if((d.built_at&&d.built_at!==before)||tries>30){clearInterval(iv);$('#refresh').textContent='↻ Refresh';$('#refresh').disabled=false;
+      STATE.view==='squad'?selectFullSquad():STATE.view==='role'?selectRole(STATE.role):selectAnalysis();}},6000);};
+
+// ---- chat ----
+let CHAT=[];
+const EXAMPLES=['Richarlison on loan from Spurs?','Douglas Luiz from Aston Villa?','A left-footed CB under €5M?','Convince Coutinho to come back?'];
+function toggleChat(){$('#chatPanel').classList.toggle('hidden');$('#chatBtn').classList.toggle('hidden');$('#chatInput')?.focus();}
+$('#chatBtn').onclick=toggleChat;
+function renderChips(){$('#chatChips').innerHTML=EXAMPLES.map(e=>`<button class="text-[11px] px-2 py-1 rounded border border-[var(--line)] hover:border-[var(--red)] text-gray-300" onclick="$('#chatInput').value='${e}';sendChat()">${e}</button>`).join('');}
+function addMsg(role,text){const log=$('#chatLog');const el=document.createElement('div');el.className=role==='user'?'text-right':'';
+  el.innerHTML=`<div class="inline-block px-3 py-2 rounded-lg ${role==='user'?'text-white':'bg-[var(--panel2)]'} max-w-[90%] whitespace-pre-wrap text-left" ${role==='user'?'style="background:var(--red)"':''}>${text.replace(/</g,'&lt;')}</div>`;
+  log.appendChild(el);log.scrollTop=log.scrollHeight;return el;}
+function addPlayerCard(p){const log=$('#chatLog');const t=tier(p.role_score);const el=document.createElement('div');
+  el.innerHTML=`<div class="rounded-lg border border-[var(--line)] bg-[var(--panel)] p-2.5 text-left">
+    <div class="flex items-center justify-between"><div><b>${p.name}</b> <span class="text-xs text-gray-500">${p.current_team||''} · ${p.scored_as}</span></div>
+    <div class="disp text-2xl font-bold" style="color:${t.c}">${p.role_score??'–'}</div></div>
+    <div class="text-xs text-gray-400 mt-0.5">phys ${p.physical??'–'} · skill ${p.skill??'–'} · ${ageH(p.age)}y · ${money(p.market_value_eur)} · ${p.minutes||'?'}min</div>
+    <button class="mt-2 text-xs px-2 py-1 rounded text-white font-semibold" style="background:var(--red)" onclick="cmpFromChat('${(p.scored_as||'ST')}')">⇄ Compare vs our ${p.scored_as}</button></div>`;
+  log.appendChild(el);log.scrollTop=log.scrollHeight;}
+function cmpFromChat(role){ // add top squad incumbent of that role + the chat picks, open compare
+  fetch('/api/position/'+role).then(r=>r.json()).then(d=>{ TRAY=[];
+    if(d.squad&&d.squad[0])toggleTrayObj(norm(d.squad[0],'squad',role));
+    (CHATPLAYERS[role]||[]).slice(0,3).forEach(p=>toggleTrayObj(norm(p,'chat',role)));
+    selectCompare(); });
+}
+function toggleTrayObj(n){REG[n.uid]=n;if(!TRAY.some(t=>t.uid===n.uid)&&TRAY.length<4)TRAY.push(n);renderTray();}
+async function sendChat(){const inp=$('#chatInput'),t=inp.value.trim();if(!t)return;inp.value='';
+  addMsg('user',t);CHAT.push({role:'user',content:t});const thinking=addMsg('assistant','…');
+  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:CHAT,role:STATE.role})});
+    const d=await r.json();thinking.remove();addMsg('assistant',d.reply);CHAT.push({role:'assistant',content:d.reply});
+    (d.players||[]).forEach(p=>{const role=p.scored_as||STATE.role||'ST';(CHATPLAYERS[role]=CHATPLAYERS[role]||[]);
+      if(!CHATPLAYERS[role].some(x=>x.name===p.name))CHATPLAYERS[role].unshift(p);addPlayerCard(p);});
+    if((d.players||[]).length&&STATE.view==='role'){STATE.tab='external';renderTabs();render();}
+  }catch(e){thinking.remove();addMsg('assistant','⚠️ '+e);}}
+$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+
+// ---- theme (dark/light/system) ----
+const _mql=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(mode){
+  localStorage.setItem('scoutos-theme',mode);
+  const dark = mode==='dark' || (mode==='system' && _mql.matches);
+  document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+  document.querySelectorAll('[data-theme-btn]').forEach(b=>b.dataset.on = b.dataset.themeBtn===mode?'1':'0');
+}
+_mql.addEventListener('change',()=>{ if((localStorage.getItem('scoutos-theme')||'system')==='system') applyTheme('system'); });
+applyTheme(localStorage.getItem('scoutos-theme')||'system');
+
+renderChips();loadOverview();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+*.log
+# scraped third-party pages and API responses (regenerable, not ours to publish)
+data/raw/
+data/cache/
+downloaded_files/

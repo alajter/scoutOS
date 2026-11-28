@@ -1,0 +1,58 @@
+{
+  "needs": [
+    {
+      "role": "ST",
+      "label": "Strikers",
+      "priority": 1,
+      "gap": "No physical + skilled focal striker",
+      "verdict": "Buy external (Vegetti model)",
+      "depth": 3,
+      "best": 49.7
+    },
+    {
+      "role": "CB",
+      "label": "Centre-Backs",
+      "priority": 2,
+      "gap": "Weak trio; missing a left-footer",
+      "verdict": "Buy external — high bar",
+      "depth": 8,
+      "best": 58.9
+    },
+    {
+      "role": "CM",
+      "label": "Central Mids",
+      "priority": 3,
+      "gap": "Midfield is volante-heavy; no quality box-to-box CM",
+      "verdict": "Buy external — real upgrade only",
+      "depth": 6,
+      "best": 41.1
+    },
+    {
+      "role": "AM",
+      "label": "Attacking Mids",
+      "priority": 4,
+      "gap": "Severe lack of central creation",
+      "verdict": "Zuccarello (academy) + external",
+      "depth": 3,
+      "best": 48.6
+    },
+    {
+      "role": "DM",
+      "label": "Defensive Mids",
+      "priority": 5,
+      "gap": "No reliable backup for Thiago Mendes",
+      "verdict": "Find a backup",
+      "depth": 6,
+      "best": 55.1
+    },
+    {
+      "role": "FB",
+      "label": "Full-Backs",
+      "priority": 6,
+      "gap": "Covered on the basics (Paulinho)",
+      "verdict": "Can wait / upgrade",
+      "depth": 4,
+      "best": 58.5
+    }
+  ]
+}
